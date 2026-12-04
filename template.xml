@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:js='false' b:responsive='true' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+  <head>
+    <meta charset='utf-8'/>
+    <meta content='width=device-width, initial-scale=1.0' name='viewport'/>
+    <title><data:blog.pageTitle/></title>
+    <b:include data='blog' name='all-head-content'/>
+
+    <b:skin><![CDATA[
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #f8fafc;
+        color: #1e293b;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        min-height: 100vh;
+      }
+      .app-wrapper {
+        width: 100%;
+        min-height: 100vh;
+      }
+    ]]></b:skin>
+  </head>
+
+  <body>
+    <main class='app-wrapper'>
+      <b:section id='main' name='Main Content' showaddelement='yes'>
+        <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='1'>
+          <b:includable id='main'>
+            <b:if cond='data:posts.empty'>
+              <div style='max-width:600px;margin:64px auto;padding:24px;text-align:center;color:#64748b;'>
+                <h2 style='margin:0 0 8px;color:#0f172a;'><data:blog.title/></h2>
+                <p style='margin:0;'>Tambahkan halaman aplikasi melalui menu <strong>Pages</strong> di Blogger.</p>
+              </div>
+            <b:else/>
+              <b:loop values='data:posts' var='post'>
+                <div class='app-page-content'>
+                  <data:post.body/>
+                </div>
+              </b:loop>
+            </b:if>
+          </b:includable>
+        </b:widget>
+      </b:section>
+    </main>
+  </body>
+</html>

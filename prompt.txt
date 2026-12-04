@@ -1,0 +1,10 @@
+NAMA APLIKASI: [NAMA_APLIKASI]
+DESKRIPSI: [disini catatan tentang aplikasi]
+
+---
+Buatkan saya aplikasi web lengkap berdasarkan NAMA APLIKASI di atas dengan arsitektur Blogspot (Frontend Page) + Google Sheets (Database) + Google Apps Script (Backend API).
+
+Buatkan 3 file lengkap (`Code.gs`, `Index.html`, `panduan.md`) di dalam folder sesuai nama aplikasi:
+- Jika ada file `data.txt`, langsung gunakan `ID SPREADSHEET` dan `URL SCRIPT` dari file tersebut.
+- **Backend (`Code.gs`)**: `SpreadsheetApp.openById()`, validasi `API_KEY`, auto-create sheet data & sheet `Users` (header bold & freeze), password terenkripsi SHA-256 + random salt (tanpa akun default), `doGet` mendukung JSONP (`check_users`, `register`, `login`, `list`), `doPost` pakai `LockService` (`create` menerima `payload.id`, `update`, `delete`).
+- **Frontend (`Index.html`)**: Tailwind CSS (CDN) + Google Font Poppins, desain modern glassmorphism, bebas karakter `U+FE0F` (`&#65039;`), auto-cek `check_users` (tampil Halaman Daftar jika belum ada user, Halaman Login jika sudah ada), Dashboard (banner gradien, 4 kartu statistik, progress bar distribusi, data terbaru), Halaman Data berbentuk Tabel modern + pencarian/filter + Modal Form (Tambah/Edit) + Modal Detail + Modal Konfirmasi Tailwind (tanpa `confirm()` browser), update tabel instan tanpa refresh halaman, Fullscreen Blurred Loading Page (`z-[100] backdrop-blur-md`), `GET` via `jsonpRequest()` (timeout 30s) & `POST` via `fetch(..., { mode: 'no-cors' })`.

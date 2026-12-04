@@ -1,0 +1,1162 @@
+<!--
+  APLIKASI DIARY MODERN (LOGIN + DASHBOARD + DIARY)
+  Tailwind CSS + Google Font Poppins — Siap pakai di Blogspot Page (HTML view)
+  Akun default (otomatis dibuat di sheet "Users"): admin / admin123
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  #diary-app, #diary-app * {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    box-sizing: border-box;
+  }
+  .diary-line-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  @keyframes topLoaderSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+  .top-loader-bar {
+    animation: topLoaderSlide 1.2s infinite ease-in-out;
+  }
+</style>
+
+<div id="diary-app" class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-purple-50/50 text-slate-800">
+
+  <!-- ==================== 0. LOADING CEK USER ==================== -->
+  <section id="auth-loading" class="min-h-screen flex items-center justify-center p-4">
+    <div class="text-center">
+      <div class="inline-block w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+      <p class="text-sm text-slate-500 mt-3 font-medium">Menyiapkan aplikasi...</p>
+    </div>
+  </section>
+
+  <!-- ==================== 1A. HALAMAN DAFTAR (REGISTER) ==================== -->
+  <section id="register-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <div class="glass-card border border-white/80 shadow-xl shadow-indigo-100/60 rounded-3xl p-8">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-3xl shadow-lg shadow-indigo-200">
+            ✨
+          </div>
+          <span id="first-setup-badge" class="hidden inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold mb-2">
+            Setup Awal — Belum Ada Akun
+          </span>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Buat Akun Baru</h1>
+          <p class="text-sm text-slate-500 mt-1">Password Anda akan dienkripsi aman dengan SHA-256</p>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Lengkap</label>
+            <input
+              type="text"
+              id="reg-nama"
+              required
+              placeholder="Nama Anda"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Username</label>
+            <input
+              type="text"
+              id="reg-username"
+              required
+              minlength="3"
+              autocomplete="username"
+              placeholder="Minimal 3 karakter"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+            <input
+              type="password"
+              id="reg-password"
+              required
+              minlength="6"
+              autocomplete="new-password"
+              placeholder="Minimal 6 karakter"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Konfirmasi Password</label>
+            <input
+              type="password"
+              id="reg-password-confirm"
+              required
+              minlength="6"
+              autocomplete="new-password"
+              placeholder="Ulangi password"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm transition"
+            />
+          </div>
+
+          <div id="register-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+
+          <button
+            type="submit"
+            id="register-btn"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition cursor-pointer disabled:opacity-60"
+          >
+            Daftar & Masuk
+          </button>
+        </form>
+
+        <p id="to-login-wrap" class="text-center text-xs text-slate-500 mt-6">
+          Sudah punya akun?
+          <button type="button" onclick="showAuthScreen('login')" class="font-semibold text-indigo-600 hover:underline cursor-pointer">Masuk di sini</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1B. HALAMAN LOGIN ==================== -->
+  <section id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <div class="glass-card border border-white/80 shadow-xl shadow-indigo-100/60 rounded-3xl p-8">
+        <!-- Logo & Judul -->
+        <div class="text-center mb-7">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-3xl shadow-lg shadow-indigo-200">
+            📓
+          </div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Selamat Datang</h1>
+          <p class="text-sm text-slate-500 mt-1">Masuk ke ruang Diary pribadi Anda</p>
+        </div>
+
+        <!-- Form Login -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Username</label>
+            <input
+              type="text"
+              id="login-username"
+              required
+              autocomplete="username"
+              placeholder="Masukkan username"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+            <div class="relative">
+              <input
+                type="password"
+                id="login-password"
+                required
+                autocomplete="current-password"
+                placeholder="Masukkan password"
+                class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 bg-white/90 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm transition"
+              />
+              <button
+                type="button"
+                onclick="togglePassword()"
+                id="toggle-pass-btn"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-medium cursor-pointer"
+              >
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+
+          <button
+            type="submit"
+            id="login-btn"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition cursor-pointer disabled:opacity-60"
+          >
+            Masuk ke Dashboard
+          </button>
+        </form>
+
+        <p class="text-center text-xs text-slate-500 mt-6">
+          Belum punya akun?
+          <button type="button" onclick="showAuthScreen('register')" class="font-semibold text-indigo-600 hover:underline cursor-pointer">Daftar sekarang</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. APP SHELL (SETELAH LOGIN) ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-30 glass-card border-b border-slate-200/70">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-lg shadow-sm">
+            📓
+          </div>
+          <span class="font-bold text-slate-900 text-base hidden sm:inline">MyDiary</span>
+        </div>
+
+        <!-- Tab Menu -->
+        <div class="flex items-center bg-slate-100/90 p-1 rounded-xl">
+          <button
+            id="nav-dashboard"
+            onclick="switchView('dashboard')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            📊 Dashboard
+          </button>
+          <button
+            id="nav-diary"
+            onclick="switchView('diary')"
+            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
+          >
+            📝 Semua Diary
+          </button>
+        </div>
+
+        <!-- User & Logout -->
+        <div class="flex items-center gap-2">
+          <button
+            onclick="openFormModal()"
+            class="hidden sm:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <span>+</span> Tulis
+          </button>
+          <button
+            onclick="handleLogout()"
+            title="Keluar"
+            class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+
+      <!-- ==================== 2A. HALAMAN DASHBOARD ==================== -->
+      <section id="dashboard-view" class="space-y-6">
+        <!-- Hero Greeting Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-6 sm:p-8 text-white shadow-xl shadow-indigo-200/60">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-indigo-100 font-medium" id="dash-date"></p>
+              <h2 class="text-2xl sm:text-3xl font-bold mt-1">Halo, <span id="dash-username">User</span> 👋</h2>
+              <p class="text-sm text-indigo-100 mt-1.5 max-w-lg">Bagaimana perasaan Anda hari ini? Abadikan momen berharga dan refleksi harian Anda di sini.</p>
+            </div>
+            <button
+              onclick="openFormModal()"
+              class="inline-flex items-center justify-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-sm px-5 py-3 rounded-2xl shadow-md transition cursor-pointer shrink-0"
+            >
+              <span>✏</span> Tulis Diary Hari Ini
+            </button>
+          </div>
+          <!-- Dekorasi lingkaran lembut -->
+          <div class="absolute -right-10 -top-10 w-44 h-44 bg-white/10 rounded-full blur-2xl"></div>
+          <div class="absolute -left-10 -bottom-12 w-40 h-40 bg-purple-300/20 rounded-full blur-2xl"></div>
+        </div>
+
+        <!-- 4 Kartu Statistik -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-3">📚</div>
+            <p class="text-xs text-slate-500 font-medium">Total Catatan</p>
+            <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-3">🗓</div>
+            <p class="text-xs text-slate-500 font-medium">Bulan Ini</p>
+            <p id="stat-month" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3" id="stat-mood-icon">😊</div>
+            <p class="text-xs text-slate-500 font-medium">Mood Dominan</p>
+            <p id="stat-mood" class="text-lg font-bold text-slate-900 mt-0.5 truncate">-</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-3">🏷</div>
+            <p class="text-xs text-slate-500 font-medium">Kategori Favorit</p>
+            <p id="stat-kategori" class="text-lg font-bold text-slate-900 mt-0.5 truncate">-</p>
+          </div>
+        </div>
+
+        <!-- Grid 2 Kolom: Statistik Mood + Catatan Terbaru -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <!-- Distribusi Mood -->
+          <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Distribusi Mood</h3>
+            <div id="mood-chart" class="space-y-3.5 text-sm">
+              <p class="text-xs text-slate-400">Belum ada data mood.</p>
+            </div>
+          </div>
+
+          <!-- Catatan Terbaru -->
+          <div class="lg:col-span-3 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900">Catatan Terbaru</h3>
+              <button onclick="switchView('diary')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">
+                Lihat Semua →
+              </button>
+            </div>
+            <div id="recent-list" class="space-y-3">
+              <p class="text-xs text-slate-400">Belum ada catatan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2B. HALAMAN SEMUA DIARY ==================== -->
+      <section id="diary-view" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Semua Catatan Diary</h2>
+            <p class="text-xs text-slate-500 mt-0.5" id="diary-subtitle">0 catatan tersimpan</p>
+          </div>
+          <button
+            onclick="openFormModal()"
+            class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <span>✏</span> Tulis Diary Baru
+          </button>
+        </div>
+
+        <!-- Filter & Pencarian -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Cari judul atau isi cerita..."
+            oninput="renderEntries()"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+          />
+          <select
+            id="filter-mood"
+            onchange="renderEntries()"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+          >
+            <option value="">Semua Mood</option>
+            <option value="Bahagia">😊 Bahagia</option>
+            <option value="Semangat">🔥 Semangat</option>
+            <option value="Tenang">😌 Tenang</option>
+            <option value="Biasa">😐 Biasa</option>
+            <option value="Sedih">😢 Sedih</option>
+            <option value="Marah">😠 Marah</option>
+          </select>
+          <select
+            id="filter-kategori"
+            onchange="renderEntries()"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+          >
+            <option value="">Semua Kategori</option>
+            <option value="Pribadi">Pribadi</option>
+            <option value="Pekerjaan">Pekerjaan</option>
+            <option value="Keluarga">Keluarga</option>
+            <option value="Ide">Ide</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-14 bg-white rounded-2xl border border-dashed border-slate-300">
+          <p class="text-4xl mb-2">📝</p>
+          <p class="font-semibold text-slate-700">Belum ada catatan diary</p>
+          <p class="text-xs text-slate-500 mt-1">Klik tombol "Tulis Diary Baru" untuk mulai mencatat hari Anda.</p>
+        </div>
+
+        <!-- Daftar Catatan (Tabel Modern) -->
+        <div id="diary-table-wrap" class="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
+                  <th class="py-3.5 px-4">Judul &amp; Cuplikan</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">Mood</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+                  <th class="py-3.5 px-4 text-right whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="diary-list" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL FORM (TAMBAH / EDIT) ==================== -->
+  <div id="form-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-7">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="modal-title" class="text-lg font-bold text-slate-900">Tulis Diary Baru</h2>
+        <button onclick="closeFormModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+
+      <form id="diary-form" onsubmit="handleSubmit(event)" class="space-y-4">
+        <input type="hidden" id="entry-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+            <input
+              type="date"
+              id="entry-tanggal"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+            <select
+              id="entry-kategori"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+            >
+              <option value="Pribadi">Pribadi</option>
+              <option value="Pekerjaan">Pekerjaan</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Ide">Ide</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mood Hari Ini</label>
+          <select
+            id="entry-mood"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+          >
+            <option value="Bahagia">😊 Bahagia</option>
+            <option value="Semangat">🔥 Semangat</option>
+            <option value="Tenang">😌 Tenang</option>
+            <option value="Biasa">😐 Biasa</option>
+            <option value="Sedih">😢 Sedih</option>
+            <option value="Marah">😠 Marah</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Judul</label>
+          <input
+            type="text"
+            id="entry-judul"
+            required
+            placeholder="Apa hal menarik hari ini?"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Isi Cerita</label>
+          <textarea
+            id="entry-isi"
+            rows="6"
+            required
+            placeholder="Tuliskan cerita, perasaan, atau refleksi Anda di sini..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeFormModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            id="submit-btn"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-sm font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+          >
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BACA DETAIL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-7">
+      <div class="flex items-start justify-between gap-4 mb-3">
+        <div>
+          <div id="detail-meta" class="text-xs text-slate-500 font-medium mb-1"></div>
+          <h2 id="detail-judul" class="text-xl font-bold text-slate-900"></h2>
+        </div>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div id="detail-isi" class="text-slate-700 text-sm whitespace-pre-wrap leading-relaxed py-4 border-t border-slate-100"></div>
+      <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+        <button
+          onclick="closeDetailModal()"
+          class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium cursor-pointer"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI (TAILWIND) ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center">
+      <div id="confirm-icon" class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+        ⚠
+      </div>
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">Apakah Anda yakin?</p>
+      <div class="flex items-center justify-center gap-2.5 mt-6">
+        <button
+          type="button"
+          id="confirm-cancel-btn"
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          id="confirm-ok-btn"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN LOADING PAGE (Z-INDEX PALING ATAS + BLUR) ==================== -->
+  <div id="page-loader" class="hidden fixed inset-0 z-[100] bg-slate-900/30 backdrop-blur-md flex flex-col items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl shadow-2xl px-8 py-6 flex flex-col items-center">
+      <div class="w-12 h-12 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin"></div>
+      <p id="page-loader-text" class="text-sm font-semibold text-slate-700 mt-4">Memproses...</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium text-white transition-all"></div>
+</div>
+
+<script>
+  // ================= KONFIGURASI =================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbz-ZUfvEvqcWrarOkxcqGSJXGTesp_zTJH2PE-POlxvkZ3PDgOTSxTOOYXVkpKpmyfH4A/exec';
+  const API_KEY = 'DIARY_RAHASIA_123'; // Harus sama dengan CONFIG.API_KEY di Code.gs
+  const SESSION_KEY = 'mydiary_user_session';
+  // ===============================================
+
+  const MOOD_META = {
+    Bahagia:  { emoji: '😊', badge: 'bg-amber-100 text-amber-800', bar: 'bg-amber-400' },
+    Semangat: { emoji: '🔥', badge: 'bg-orange-100 text-orange-800', bar: 'bg-orange-500' },
+    Tenang:   { emoji: '😌', badge: 'bg-emerald-100 text-emerald-800', bar: 'bg-emerald-500' },
+    Biasa:    { emoji: '😐', badge: 'bg-slate-100 text-slate-700', bar: 'bg-slate-400' },
+    Sedih:    { emoji: '😢', badge: 'bg-blue-100 text-blue-800', bar: 'bg-blue-500' },
+    Marah:    { emoji: '😠', badge: 'bg-rose-100 text-rose-800', bar: 'bg-rose-500' }
+  };
+
+  let allEntries = [];
+  let currentView = 'dashboard';
+
+  // ==================== UTILITIES ====================
+  function formatTanggal(dateStr) {
+    if (!dateStr) return '-';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+  }
+
+  function showPageLoader(text = 'Memproses...') {
+    document.getElementById('page-loader-text').textContent = text;
+    document.getElementById('page-loader').classList.remove('hidden');
+  }
+
+  function hidePageLoader() {
+    document.getElementById('page-loader').classList.add('hidden');
+  }
+
+  function showConfirmModal({ title = 'Konfirmasi', message = 'Apakah Anda yakin?', confirmText = 'Ya, Lanjutkan', icon = '❗' }) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('confirm-modal');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      document.getElementById('confirm-icon').innerHTML = icon;
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      okBtn.textContent = confirmText;
+
+      function close(result) {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+        resolve(result);
+      }
+
+      okBtn.onclick = () => close(true);
+      cancelBtn.onclick = () => close(false);
+      modal.classList.remove('hidden');
+    });
+  }
+
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium text-white ${
+      isError ? 'bg-rose-600' : 'bg-emerald-600'
+    }`;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3200);
+  }
+
+  // Helper JSONP (100% bebas CORS redirect Apps Script)
+  function jsonpRequest(url) {
+    return new Promise((resolve, reject) => {
+      const cbName = '__diaryCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Request timeout. Coba refresh kembali.'));
+      }, 30000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error('Gagal terhubung ke Apps Script.'));
+      };
+
+      const sep = url.includes('?') ? '&' : '?';
+      script.src = `${url}${sep}callback=${cbName}`;
+      document.body.appendChild(script);
+    });
+  }
+
+  // ==================== AUTENTIKASI ====================
+  function togglePassword() {
+    const input = document.getElementById('login-password');
+    const btn = document.getElementById('toggle-pass-btn');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = 'Tutup';
+    } else {
+      input.type = 'password';
+      btn.textContent = 'Lihat';
+    }
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const btn = document.getElementById('login-btn');
+    const errEl = document.getElementById('login-error');
+
+    errEl.classList.add('hidden');
+
+    if (!API_URL || API_URL.includes('PASTE_URL')) {
+      errEl.textContent = 'API_URL belum diisi pada kode HTML.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Memverifikasi...';
+
+    try {
+      const url = `${API_URL}?action=login&apiKey=${encodeURIComponent(API_KEY)}&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+      const json = await jsonpRequest(url);
+
+      if (json.status !== 'success') {
+        throw new Error(json.message || 'Username atau password salah.');
+      }
+
+      localStorage.setItem(SESSION_KEY, JSON.stringify(json.data));
+      enterApp(json.data);
+      showToast('Selamat datang, ' + json.data.nama + '!');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Masuk ke Dashboard';
+    }
+  }
+
+  function showAuthScreen(screen, isFirstSetup = false) {
+    document.getElementById('auth-loading').classList.add('hidden');
+    document.getElementById('app-shell').classList.add('hidden');
+    const loginView = document.getElementById('login-view');
+    const regView = document.getElementById('register-view');
+    const badge = document.getElementById('first-setup-badge');
+    const toLoginWrap = document.getElementById('to-login-wrap');
+
+    if (screen === 'register') {
+      loginView.classList.add('hidden');
+      regView.classList.remove('hidden');
+      badge.classList.toggle('hidden', !isFirstSetup);
+      toLoginWrap.classList.toggle('hidden', isFirstSetup);
+    } else {
+      regView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+    }
+  }
+
+  async function handleRegister(event) {
+    event.preventDefault();
+    const nama = document.getElementById('reg-nama').value.trim();
+    const username = document.getElementById('reg-username').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirmPass = document.getElementById('reg-password-confirm').value;
+    const btn = document.getElementById('register-btn');
+    const errEl = document.getElementById('register-error');
+
+    errEl.classList.add('hidden');
+
+    if (password !== confirmPass) {
+      errEl.textContent = 'Konfirmasi password tidak cocok.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    if (!API_URL || API_URL.includes('PASTE_URL')) {
+      errEl.textContent = 'API_URL belum diisi pada kode HTML.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Mendaftarkan...';
+
+    try {
+      const url = `${API_URL}?action=register&apiKey=${encodeURIComponent(API_KEY)}&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&nama=${encodeURIComponent(nama)}`;
+      const json = await jsonpRequest(url);
+
+      if (json.status !== 'success') {
+        throw new Error(json.message || 'Gagal mendaftar.');
+      }
+
+      localStorage.setItem(SESSION_KEY, JSON.stringify(json.data));
+      enterApp(json.data);
+      showToast('Akun berhasil dibuat! Selamat datang, ' + json.data.nama + '.');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Daftar & Masuk';
+    }
+  }
+
+  async function handleLogout() {
+    const ok = await showConfirmModal({
+      icon: '🚪',
+      title: 'Keluar dari Akun?',
+      message: 'Anda perlu login kembali untuk mengakses catatan diary Anda.',
+      confirmText: 'Ya, Keluar'
+    });
+    if (!ok) return;
+    localStorage.removeItem(SESSION_KEY);
+    document.getElementById('login-form').reset();
+    showAuthScreen('login');
+  }
+
+  function enterApp(user) {
+    document.getElementById('auth-loading').classList.add('hidden');
+    document.getElementById('register-view').classList.add('hidden');
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('dash-username').textContent = user.nama || user.username;
+
+    const now = new Date();
+    const dateLabel = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('dash-date').textContent = dateLabel;
+
+    switchView('dashboard');
+    loadEntries();
+  }
+
+  // ==================== NAVIGASI VIEW ====================
+  function switchView(view) {
+    currentView = view;
+    const dashView = document.getElementById('dashboard-view');
+    const diaryView = document.getElementById('diary-view');
+    const navDash = document.getElementById('nav-dashboard');
+    const navDiary = document.getElementById('nav-diary');
+
+    if (view === 'dashboard') {
+      dashView.classList.remove('hidden');
+      diaryView.classList.add('hidden');
+      navDash.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-600 shadow-xs transition cursor-pointer';
+      navDiary.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+    } else {
+      dashView.classList.add('hidden');
+      diaryView.classList.remove('hidden');
+      navDiary.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-600 shadow-xs transition cursor-pointer';
+      navDash.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+    }
+  }
+
+  // ==================== DATA & RENDER ====================
+  async function loadEntries() {
+    showPageLoader('Memuat data...');
+
+    try {
+      const url = `${API_URL}?action=list&apiKey=${encodeURIComponent(API_KEY)}`;
+      const json = await jsonpRequest(url);
+
+      if (json.status !== 'success') {
+        throw new Error(json.message || 'Gagal memuat data.');
+      }
+
+      allEntries = json.data || [];
+      renderDashboard();
+      renderEntries();
+    } catch (err) {
+      showToast('Gagal memuat diary: ' + err.message, true);
+    } finally {
+      hidePageLoader();
+    }
+  }
+
+  function renderDashboard() {
+    const total = allEntries.length;
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthCount = allEntries.filter(e => (e.tanggal || '').startsWith(ym)).length;
+
+    // Hitung mood & kategori terbanyak
+    const moodCount = {};
+    const katCount = {};
+    allEntries.forEach(e => {
+      moodCount[e.mood] = (moodCount[e.mood] || 0) + 1;
+      katCount[e.kategori] = (katCount[e.kategori] || 0) + 1;
+    });
+
+    const topMood = Object.keys(moodCount).sort((a, b) => moodCount[b] - moodCount[a])[0] || '-';
+    const topKat = Object.keys(katCount).sort((a, b) => katCount[b] - katCount[a])[0] || '-';
+
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-month').textContent = monthCount;
+    document.getElementById('stat-mood').textContent = topMood;
+    document.getElementById('stat-mood-icon').textContent = (MOOD_META[topMood] && MOOD_META[topMood].emoji) || '😊';
+    document.getElementById('stat-kategori').textContent = topKat;
+
+    // Distribusi Mood
+    const moodChart = document.getElementById('mood-chart');
+    if (total === 0) {
+      moodChart.innerHTML = '<p class="text-xs text-slate-400">Belum ada data mood.</p>';
+    } else {
+      moodChart.innerHTML = Object.keys(MOOD_META).map(m => {
+        const count = moodCount[m] || 0;
+        const pct = Math.round((count / total) * 100);
+        const meta = MOOD_META[m];
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700">${meta.emoji} ${m}</span>
+              <span class="text-slate-500">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${meta.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Catatan Terbaru (4 teratas)
+    const recentEl = document.getElementById('recent-list');
+    const recent = allEntries.slice(0, 4);
+    if (recent.length === 0) {
+      recentEl.innerHTML = '<p class="text-xs text-slate-400">Belum ada catatan. Mulai tulis diary pertama Anda!</p>';
+    } else {
+      recentEl.innerHTML = recent.map(item => {
+        const mood = MOOD_META[item.mood] || MOOD_META.Biasa;
+        return `
+          <div onclick="openDetailModal('${item.id}')" class="p-3.5 rounded-2xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/30 transition cursor-pointer flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl ${mood.badge} flex items-center justify-center text-lg shrink-0">
+              ${mood.emoji}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(item.judul)}</h4>
+                <span class="text-[11px] text-slate-400 shrink-0">${formatTanggal(item.tanggal)}</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.isi)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function renderEntries() {
+    const search = document.getElementById('search-input').value.toLowerCase().trim();
+    const moodFilter = document.getElementById('filter-mood').value;
+    const kategoriFilter = document.getElementById('filter-kategori').value;
+
+    const filtered = allEntries.filter(item => {
+      const matchSearch = !search || item.judul.toLowerCase().includes(search) || item.isi.toLowerCase().includes(search);
+      const matchMood = !moodFilter || item.mood === moodFilter;
+      const matchKategori = !kategoriFilter || item.kategori === kategoriFilter;
+      return matchSearch && matchMood && matchKategori;
+    });
+
+    document.getElementById('diary-subtitle').textContent = `${allEntries.length} catatan tersimpan`;
+
+    const listEl = document.getElementById('diary-list');
+    const tableWrap = document.getElementById('diary-table-wrap');
+    const emptyEl = document.getElementById('empty-state');
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '';
+      tableWrap.classList.add('hidden');
+      emptyEl.classList.remove('hidden');
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    tableWrap.classList.remove('hidden');
+    listEl.innerHTML = filtered.map(item => {
+      const mood = MOOD_META[item.mood] || MOOD_META.Biasa;
+      return `
+        <tr class="hover:bg-indigo-50/30 transition">
+          <td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-slate-600">
+            ${formatTanggal(item.tanggal)}
+          </td>
+          <td class="py-3.5 px-4 max-w-md">
+            <div onclick="openDetailModal('${item.id}')" class="font-semibold text-slate-900 hover:text-indigo-600 cursor-pointer truncate">
+              ${escapeHtml(item.judul)}
+            </div>
+            <div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.isi)}</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${mood.badge}">
+              ${mood.emoji} ${escapeHtml(item.mood)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
+              ${escapeHtml(item.kategori)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-right text-xs">
+            <div class="inline-flex items-center gap-2">
+              <button onclick="openDetailModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-semibold cursor-pointer transition">Baca</button>
+              <button onclick="openFormModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium cursor-pointer transition">Edit</button>
+              <button onclick="deleteEntry('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-medium cursor-pointer transition">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ==================== MODAL & CRUD ====================
+  function openFormModal(id = null) {
+    const modal = document.getElementById('form-modal');
+    const titleEl = document.getElementById('modal-title');
+    const today = new Date().toISOString().split('T')[0];
+
+    if (id) {
+      const item = allEntries.find(e => e.id === id);
+      if (!item) return;
+      titleEl.textContent = 'Edit Catatan Diary';
+      document.getElementById('entry-id').value = item.id;
+      document.getElementById('entry-tanggal').value = item.tanggal;
+      document.getElementById('entry-kategori').value = item.kategori;
+      document.getElementById('entry-mood').value = item.mood;
+      document.getElementById('entry-judul').value = item.judul;
+      document.getElementById('entry-isi').value = item.isi;
+    } else {
+      titleEl.textContent = 'Tulis Diary Baru';
+      document.getElementById('diary-form').reset();
+      document.getElementById('entry-id').value = '';
+      document.getElementById('entry-tanggal').value = today;
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  function closeFormModal() {
+    document.getElementById('form-modal').classList.add('hidden');
+  }
+
+  function openDetailModal(id) {
+    const item = allEntries.find(e => e.id === id);
+    if (!item) return;
+    const mood = MOOD_META[item.mood] || MOOD_META.Biasa;
+    document.getElementById('detail-meta').textContent = `📅 ${formatTanggal(item.tanggal)}  •  ${mood.emoji} ${item.mood}  •  ${item.kategori}`;
+    document.getElementById('detail-judul').textContent = item.judul;
+    document.getElementById('detail-isi').textContent = item.isi;
+    document.getElementById('detail-modal').classList.remove('hidden');
+  }
+
+  function closeDetailModal() {
+    document.getElementById('detail-modal').classList.add('hidden');
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const existingId = document.getElementById('entry-id').value;
+    const isEdit = Boolean(existingId);
+    const entryId = isEdit
+      ? existingId
+      : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.floor(Math.random() * 10000));
+    const nowIso = new Date().toISOString();
+
+    const payload = {
+      id: entryId,
+      tanggal: document.getElementById('entry-tanggal').value,
+      kategori: document.getElementById('entry-kategori').value,
+      mood: document.getElementById('entry-mood').value,
+      judul: document.getElementById('entry-judul').value.trim(),
+      isi: document.getElementById('entry-isi').value.trim()
+    };
+
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+    showPageLoader(isEdit ? 'Memperbarui catatan...' : 'Menyimpan catatan...');
+
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          apiKey: API_KEY,
+          action: isEdit ? 'update' : 'create',
+          payload: payload
+        })
+      });
+
+      // Update state lokal langsung tanpa refresh seluruh halaman
+      if (isEdit) {
+        const idx = allEntries.findIndex(e => e.id === entryId);
+        if (idx !== -1) {
+          allEntries[idx] = { ...allEntries[idx], ...payload, updated_at: nowIso };
+        }
+      } else {
+        allEntries.unshift({ ...payload, created_at: nowIso, updated_at: nowIso });
+      }
+
+      allEntries.sort((a, b) => {
+        if (b.tanggal !== a.tanggal) return b.tanggal.localeCompare(a.tanggal);
+        return (b.created_at || '').localeCompare(a.created_at || '');
+      });
+
+      renderDashboard();
+      renderEntries();
+      closeFormModal();
+      showToast(isEdit ? 'Catatan berhasil diperbarui!' : 'Catatan berhasil ditambahkan ke tabel!');
+    } catch (err) {
+      showToast('Error: ' + err.message, true);
+    } finally {
+      hidePageLoader();
+      btn.disabled = false;
+      btn.textContent = 'Simpan';
+    }
+  }
+
+  async function deleteEntry(id) {
+    const ok = await showConfirmModal({
+      icon: '❌',
+      title: 'Hapus Catatan Diary?',
+      message: 'Catatan yang sudah dihapus tidak dapat dikembalikan lagi.',
+      confirmText: 'Ya, Hapus'
+    });
+    if (!ok) return;
+
+    showPageLoader('Menghapus catatan...');
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          apiKey: API_KEY,
+          action: 'delete',
+          payload: { id: id }
+        })
+      });
+
+      // Hapus langsung dari state tabel tanpa refresh halaman
+      allEntries = allEntries.filter(e => e.id !== id);
+      renderDashboard();
+      renderEntries();
+      showToast('Catatan berhasil dihapus.');
+    } catch (err) {
+      showToast('Error: ' + err.message, true);
+    } finally {
+      hidePageLoader();
+    }
+  }
+
+  // Cek sesi login & status sheet Users saat halaman dibuka
+  document.addEventListener('DOMContentLoaded', async () => {
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) {
+      try {
+        enterApp(JSON.parse(saved));
+        return;
+      } catch (e) {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    if (!API_URL || API_URL.includes('PASTE_URL')) {
+      showAuthScreen('login');
+      showToast('API_URL belum dikonfigurasi.', true);
+      return;
+    }
+
+    try {
+      const url = `${API_URL}?action=check_users&apiKey=${encodeURIComponent(API_KEY)}`;
+      const json = await jsonpRequest(url);
+      if (json.status === 'success' && json.data && json.data.hasUsers === false) {
+        showAuthScreen('register', true);
+      } else {
+        showAuthScreen('login');
+      }
+    } catch (err) {
+      showAuthScreen('login');
+      showToast('Gagal mengecek status akun: ' + err.message, true);
+    }
+  });
+</script>

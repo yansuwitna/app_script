@@ -1,0 +1,32 @@
+NAMA APLIKASI: [NAMA_APLIKASI]
+DESKRIPSI: [disini catatan tentang aplikasi]
+
+---
+PERAN & TUGAS UNTUK CHATGPT:
+Bertindaklah sebagai Senior Full-Stack Web Developer. Buatkan kode lengkap (tanpa disingkat / tanpa placeholder `...`) untuk aplikasi web berdasarkan NAMA APLIKASI di atas dengan arsitektur:
+- Frontend: Blogspot Page (HTML View)
+- Database: Google Sheets
+- Backend API: Google Apps Script
+
+Berikan output terpisah dalam 3 blok kode lengkap siap pakai:
+1. `Code.gs` (Backend Google Apps Script)
+2. `Index.html` (Frontend siap copy-paste ke Blogspot Page)
+3. `panduan.md` (Panduan instalasi & struktur kolom Google Spreadsheet)
+
+### SPESIFIKASI WAJIB:
+1. **Backend (`Code.gs`)**:
+   - Gunakan `SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID)` dan validasi `CONFIG.API_KEY`.
+   - **Auto-Create Sheet**: Saat pertama kali dijalankan, otomatis buat sheet data utama (sesuai nama aplikasi) dan sheet `Users` beserta header (bold & freeze baris 1) jika belum ada.
+   - **User & Enkripsi**: Sheet `Users` berisi kolom `username`, `password_hash`, `salt`, `nama`, `created_at` (tanpa akun default). Enkripsi password dengan `Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + password)` + `salt` acak (`Utilities.getUuid()`).
+   - **Bebas CORS Redirect**: `doGet(e)` wajib mendukung JSONP (parameter `callback`) untuk action `check_users`, `register`, `login`, dan `list`.
+   - **CRUD Aman**: `doPost(e)` menggunakan `LockService.getScriptLock()`, membaca `JSON.parse(e.postData.contents)`, dan menangani `create` (terima `payload.id` dari frontend jika dikirim), `update`, dan `delete`.
+
+2. **Frontend (`Index.html`)**:
+   - Desain modern, bersih, indah, dan responsif menggunakan **Tailwind CSS (CDN)** dan **Google Font Poppins** dengan efek *glassmorphism* dan gradien lembut.
+   - **Anti-Bug Blogger**: Hindari karakter variasi emoji `U+FE0F` (agar tidak muncul `&#65039;`) dan gunakan `innerHTML` untuk ikon di modal.
+   - **Autentikasi Otomatis**: Cek `localStorage`; jika belum login, panggil `action=check_users`. Jika belum ada user, otomatis tampilkan **Halaman Daftar (Register)**; jika sudah ada user, tampilkan **Halaman Login**.
+   - **Halaman Dashboard**: Banner sapaan gradien + 4 kartu statistik relevan + grafik distribusi (progress bar) + daftar data terbaru.
+   - **Halaman Data (Tabel Modern)**: Tampilkan data dalam **Tabel Tailwind responsif** lengkap dengan pencarian, filter, **Modal Form** (Tambah & Edit), **Modal Detail**, dan **Modal Konfirmasi Tailwind** (jangan pakai `confirm()` browser).
+   - **Update Tanpa Refresh**: Saat tambah, edit, atau hapus data, langsung perbarui state lokal dan render ulang tabel + Dashboard secara instan tanpa memuat ulang seluruh halaman.
+   - **Loading Page**: Gunakan overlay fullscreen blur di lapisan paling atas (`fixed inset-0 z-[100] bg-slate-900/30 backdrop-blur-md`) saat memuat/menyimpan/menghapus data.
+   - **Koneksi API**: Semua `GET` pakai `jsonpRequest()` (timeout 30 detik); semua `POST` pakai `fetch()` dengan `mode: 'no-cors'` dan `Content-Type: text/plain;charset=utf-8`.
